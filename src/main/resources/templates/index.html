@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News Detector | OOP Laboratory Project</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-navbar py-3 sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <i class="fa-solid fa-shield-halved text-gradient-primary me-2 fs-3"></i>
+                <span class="fw-bold tracking-wider">VERISCAN</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/"><i class="fa-solid fa-house me-1"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/analyze"><i class="fa-solid fa-magnifying-glass me-1"></i> Analyze</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history"><i class="fa-solid fa-clock-rotate-left me-1"></i> History</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin"><i class="fa-solid fa-user-gear me-1"></i> Admin Panel</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="container py-5 my-3 animate-fade-in">
+        <div class="row align-items-center justify-content-between">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <span class="badge badge-real px-3 py-2 mb-3 rounded-pill text-uppercase tracking-wider fw-semibold">
+                    <i class="fa-solid fa-code me-1"></i> Software Design & UML Lab
+                </span>
+                <h1 class="display-4 fw-extrabold mb-4">
+                    Rule-Based <br>
+                    <span class="text-gradient-primary">Fake News Detector</span>
+                </h1>
+                <p class="lead text-secondary mb-4">
+                    An Object-Oriented Java application that evaluates news articles using heuristic checks, keyword matching, and source verification. Tailored specifically for Indian news analysis.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="/analyze" class="btn btn-primary-glass px-4 py-3 btn-lg">
+                        <i class="fa-solid fa-magnifying-glass me-2"></i> Analyze News Now
+                    </a>
+                    <a href="/admin" class="btn btn-secondary-glass px-4 py-3 btn-lg">
+                        <i class="fa-solid fa-gears me-2"></i> Admin Panel
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-lg-5">
+                <!-- Decorative Graphic Panel representing system state -->
+                <div class="glass-panel p-4 position-relative">
+                    <div class="d-flex align-items-center mb-4">
+                        <div class="bg-primary bg-opacity-25 p-3 rounded-circle me-3">
+                            <i class="fa-solid fa-gears text-primary fs-3 animate-spin"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold">Scoring Engine</h5>
+                            <small class="text-secondary">Deterministic Rule Set</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small text-secondary">Likely Real Range</span>
+                            <span class="small text-gradient-real">0 - 39 Score</span>
+                        </div>
+                        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.05);">
+                            <div class="progress-bar bg-success" style="width: 40%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small text-secondary">Suspicious Range</span>
+                            <span class="small text-gradient-suspicious">40 - 69 Score</span>
+                        </div>
+                        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.05);">
+                            <div class="progress-bar bg-warning" style="width: 30%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="small text-secondary">Likely Fake Range</span>
+                            <span class="small text-gradient-fake">70 - 100 Score</span>
+                        </div>
+                        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.05);">
+                            <div class="progress-bar bg-danger" style="width: 30%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Matrix -->
+        <div class="row g-4 mt-5">
+            <div class="col-md-4">
+                <div class="glass-panel glass-panel-hover p-4 h-100">
+                    <i class="fa-solid fa-list-check text-primary fs-2 mb-3"></i>
+                    <h4 class="fw-bold">Deterministic Checking</h4>
+                    <p class="text-secondary mb-0">Analyzes specific heuristics: all-caps formatting, repeated punctuation, excessive emoji forwarding, and clickbait headlines.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-panel glass-panel-hover p-4 h-100">
+                    <i class="fa-solid fa-building-columns text-primary fs-2 mb-3"></i>
+                    <h4 class="fw-bold">Indian Source Mapping</h4>
+                    <p class="text-secondary mb-0">Cross-checks news against major trusted Indian publishers like The Hindu, NDTV, ANI, PTI, and regional Indian publications.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="glass-panel glass-panel-hover p-4 h-100">
+                    <i class="fa-solid fa-user-lock text-primary fs-2 mb-3"></i>
+                    <h4 class="fw-bold">No-DB In-Memory State</h4>
+                    <p class="text-secondary mb-0">Optimized for quick demonstration. History, keywords, and trusted media sources are fully managed in thread-safe collections.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-4 mt-auto border-top border-secondary border-opacity-10 text-center text-secondary">
+        <div class="container">
+            <p class="mb-0 small">© 2026 VeriScan - Software Design & UML Lab Coursework. Built with Spring Boot & Bootstrap 5.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

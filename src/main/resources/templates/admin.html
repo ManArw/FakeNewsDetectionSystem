@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | VeriScan</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-navbar py-3 sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <i class="fa-solid fa-shield-halved text-gradient-primary me-2 fs-3"></i>
+                <span class="fw-bold tracking-wider">VERISCAN</span>
+            </a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/analyze">Analyze</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/admin">Admin Panel</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 animate-fade-in">
+        
+        <div class="mb-4">
+            <h2 class="fw-extrabold mb-0 text-gradient-primary">
+                <i class="fa-solid fa-user-shield me-2"></i>Admin Management
+            </h2>
+            <p class="text-secondary small mb-0">System parameters, active rules configuration, and real-time operational statistics.</p>
+        </div>
+
+        <!-- KPI Cards Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="glass-panel p-3 kpi-card">
+                    <span class="text-secondary small d-block mb-1">Total Audited</span>
+                    <h3 class="fw-bold mb-0 text-light" th:text="${totalCount}">0</h3>
+                    <small class="text-muted">News Submissions</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="glass-panel p-3 kpi-card kpi-real">
+                    <span class="text-secondary small d-block mb-1">Likely Real</span>
+                    <h3 class="fw-bold mb-0 text-success" th:text="${realCount}">0</h3>
+                    <small class="text-muted" th:text="${realRate} + '% Rate'"></small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="glass-panel p-3 kpi-card kpi-suspicious">
+                    <span class="text-secondary small d-block mb-1">Suspicious</span>
+                    <h3 class="fw-bold mb-0 text-warning" th:text="${suspiciousCount}">0</h3>
+                    <small class="text-muted" th:text="${suspiciousRate} + '% Rate'"></small>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="glass-panel p-3 kpi-card kpi-fake">
+                    <span class="text-secondary small d-block mb-1">Likely Fake</span>
+                    <h3 class="fw-bold mb-0 text-danger" th:text="${fakeCount}">0</h3>
+                    <small class="text-muted" th:text="${fakeRate} + '% Rate'"></small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row: Source Managers -->
+        <div class="row g-4 mb-4">
+            <!-- Indian Sources -->
+            <div class="col-md-6">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="fw-bold text-gradient-primary mb-3">
+                        <i class="fa-solid fa-flag text-info me-2"></i>Trusted Indian Sources
+                    </h5>
+                    
+                    <!-- Add Source -->
+                    <form th:action="@{/admin/source/add}" method="post" class="mb-3 d-flex gap-2">
+                        <input type="hidden" name="type" value="indian">
+                        <input type="text" name="name" class="form-control form-control-sm glass-input" placeholder="e.g. Times of India" required>
+                        <button type="submit" class="btn btn-sm btn-primary-glass px-3"><i class="fa-solid fa-plus"></i></button>
+                    </form>
+
+                    <!-- List Sources -->
+                    <div style="max-height: 200px; overflow-y: auto;" class="pe-1">
+                        <ul class="list-group list-group-flush">
+                            <li th:each="src : ${indianSources}" class="list-group-item bg-transparent d-flex justify-content-between align-items-center text-secondary border-secondary border-opacity-10 py-2">
+                                <span th:text="${src}" class="text-light"></span>
+                                <form th:action="@{/admin/source/delete}" method="post" style="display:inline;">
+                                    <input type="hidden" name="type" value="indian">
+                                    <input type="hidden" name="name" th:value="${src}">
+                                    <button type="submit" class="btn btn-link text-danger p-0 border-0" onclick="return confirm('Remove trusted source?')">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- International Sources -->
+            <div class="col-md-6">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="fw-bold text-gradient-primary mb-3">
+                        <i class="fa-solid fa-globe text-primary me-2"></i>Trusted International Sources
+                    </h5>
+                    
+                    <!-- Add Source -->
+                    <form th:action="@{/admin/source/add}" method="post" class="mb-3 d-flex gap-2">
+                        <input type="hidden" name="type" value="international">
+                        <input type="text" name="name" class="form-control form-control-sm glass-input" placeholder="e.g. Al Jazeera" required>
+                        <button type="submit" class="btn btn-sm btn-primary-glass px-3"><i class="fa-solid fa-plus"></i></button>
+                    </form>
+
+                    <!-- List Sources -->
+                    <div style="max-height: 200px; overflow-y: auto;" class="pe-1">
+                        <ul class="list-group list-group-flush">
+                            <li th:each="src : ${intlSources}" class="list-group-item bg-transparent d-flex justify-content-between align-items-center text-secondary border-secondary border-opacity-10 py-2">
+                                <span th:text="${src}" class="text-light"></span>
+                                <form th:action="@{/admin/source/delete}" method="post" style="display:inline;">
+                                    <input type="hidden" name="type" value="international">
+                                    <input type="hidden" name="name" th:value="${src}">
+                                    <button type="submit" class="btn btn-link text-danger p-0 border-0" onclick="return confirm('Remove trusted source?')">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row: Keyword Managers -->
+        <div class="row g-4 mb-4">
+            <!-- Suspicious Phrases -->
+            <div class="col-md-6">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="fw-bold text-gradient-fake mb-3">
+                        <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Suspicious / Clickbait Phrases
+                    </h5>
+                    
+                    <!-- Add Keyword -->
+                    <form th:action="@{/admin/keyword/add}" method="post" class="mb-3 d-flex gap-2">
+                        <input type="hidden" name="type" value="suspicious">
+                        <input type="text" name="keyword" class="form-control form-control-sm glass-input" placeholder="e.g. Secret Cure!" required>
+                        <button type="submit" class="btn btn-sm btn-primary-glass px-3"><i class="fa-solid fa-plus"></i></button>
+                    </form>
+
+                    <!-- List Keywords -->
+                    <div style="max-height: 200px; overflow-y: auto;" class="pe-1">
+                        <ul class="list-group list-group-flush">
+                            <li th:each="kw : ${suspiciousKeywords}" class="list-group-item bg-transparent d-flex justify-content-between align-items-center text-secondary border-secondary border-opacity-10 py-2">
+                                <span th:text="${kw}" class="text-light"></span>
+                                <form th:action="@{/admin/keyword/delete}" method="post" style="display:inline;">
+                                    <input type="hidden" name="type" value="suspicious">
+                                    <input type="hidden" name="keyword" th:value="${kw}">
+                                    <button type="submit" class="btn btn-link text-danger p-0 border-0" onclick="return confirm('Remove clickbait phrase?')">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trusted Keywords -->
+            <div class="col-md-6">
+                <div class="glass-panel p-4 h-100">
+                    <h5 class="fw-bold text-gradient-real mb-3">
+                        <i class="fa-solid fa-circle-check text-success me-2"></i>Trusted / Neutral Keywords
+                    </h5>
+                    
+                    <!-- Add Keyword -->
+                    <form th:action="@{/admin/keyword/add}" method="post" class="mb-3 d-flex gap-2">
+                        <input type="hidden" name="type" value="trusted">
+                        <input type="text" name="keyword" class="form-control form-control-sm glass-input" placeholder="e.g. investigated" required>
+                        <button type="submit" class="btn btn-sm btn-primary-glass px-3"><i class="fa-solid fa-plus"></i></button>
+                    </form>
+
+                    <!-- List Keywords -->
+                    <div style="max-height: 200px; overflow-y: auto;" class="pe-1">
+                        <ul class="list-group list-group-flush">
+                            <li th:each="kw : ${trustedKeywords}" class="list-group-item bg-transparent d-flex justify-content-between align-items-center text-secondary border-secondary border-opacity-10 py-2">
+                                <span th:text="${kw}" class="text-light"></span>
+                                <form th:action="@{/admin/keyword/delete}" method="post" style="display:inline;">
+                                    <input type="hidden" name="type" value="trusted">
+                                    <input type="hidden" name="keyword" th:value="${kw}">
+                                    <button type="submit" class="btn btn-link text-danger p-0 border-0" onclick="return confirm('Remove trusted keyword?')">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Audit Log (All Analyzed Articles) -->
+        <div class="glass-panel p-4">
+            <h5 class="fw-bold text-gradient-primary mb-3">
+                <i class="fa-solid fa-clipboard-list me-2"></i>System Auditing Log
+            </h5>
+            
+            <div th:if="${#lists.isEmpty(analyzedArticles)}" class="text-center py-4">
+                <p class="text-secondary mb-0 small">No audited submissions in memory yet.</p>
+            </div>
+            
+            <div th:if="${not #lists.isEmpty(analyzedArticles)}" class="table-responsive">
+                <table class="table table-dark table-glass table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Timestamp</th>
+                            <th scope="col">Headline</th>
+                            <th scope="col">Reported Source</th>
+                            <th scope="col" class="text-center">Risk Score</th>
+                            <th scope="col" class="text-center">Classification</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${analyzedArticles}">
+                            <td class="text-secondary small" th:text="${#temporals.format(item.analysisTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                            <td>
+                                <strong class="text-light text-truncate d-block" style="max-width: 350px;" th:text="${item.news.title}"></strong>
+                            </td>
+                            <td>
+                                <span th:if="${item.news.trustedSource != null && !item.news.trustedSource.empty}" class="text-light small" th:text="${item.news.trustedSource}"></span>
+                                <span th:if="${item.news.trustedSource == null || item.news.trustedSource.empty}" class="text-muted small">Anonymous</span>
+                            </td>
+                            <td class="text-center fw-bold" th:text="${item.riskScore}"></td>
+                            <td class="text-center">
+                                <span th:if="${item.prediction == 'Likely Real'}" class="badge badge-real px-2 py-1">Likely Real</span>
+                                <span th:if="${item.prediction == 'Suspicious'}" class="badge badge-suspicious px-2 py-1">Suspicious</span>
+                                <span th:if="${item.prediction == 'Likely Fake'}" class="badge badge-fake px-2 py-1">Likely Fake</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/result/{id}(id=${item.newsId})}" class="btn btn-secondary-glass btn-sm">
+                                    <i class="fa-solid fa-file-invoice"></i> Audit
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-4 border-top border-secondary border-opacity-10 text-center text-secondary">
+        <div class="container">
+            <p class="mb-0 small">© 2026 VeriScan - Software Design & UML Lab. Built with Spring Boot & Bootstrap 5.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

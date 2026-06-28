@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result | VeriScan</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-navbar py-3 sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <i class="fa-solid fa-shield-halved text-gradient-primary me-2 fs-3"></i>
+                <span class="fw-bold tracking-wider">VERISCAN</span>
+            </a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/analyze">Analyze</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin">Admin Panel</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 animate-fade-in">
+        <div class="row">
+            
+            <!-- Left Side: Visual Guages and Classifications -->
+            <div class="col-lg-5 mb-4">
+                <div class="glass-panel p-4 text-center h-100 d-flex flex-column justify-content-center">
+                    <h5 class="text-secondary fw-bold mb-3 text-uppercase tracking-wider">Evaluation Result</h5>
+                    
+                    <!-- Prediction Label -->
+                    <div class="mb-4">
+                        <span th:if="${result.prediction == 'Likely Real'}" class="badge badge-real fs-4 px-4 py-2 rounded-pill">
+                            <i class="fa-solid fa-circle-check me-2"></i>Likely Real
+                        </span>
+                        <span th:if="${result.prediction == 'Suspicious'}" class="badge badge-suspicious fs-4 px-4 py-2 rounded-pill">
+                            <i class="fa-solid fa-triangle-exclamation me-2"></i>Suspicious
+                        </span>
+                        <span th:if="${result.prediction == 'Likely Fake'}" class="badge badge-fake fs-4 px-4 py-2 rounded-pill">
+                            <i class="fa-solid fa-skull-crossbones me-2"></i>Likely Fake
+                        </span>
+                    </div>
+
+                    <!-- SVG Circular Risk Meter -->
+                    <div class="my-3">
+                        <div class="progress-ring">
+                            <svg class="progress-ring-svg" width="200" height="200">
+                                <!-- Background Circle -->
+                                <circle class="progress-ring__background" 
+                                        stroke="rgba(255,255,255,0.03)" 
+                                        stroke-width="12" 
+                                        fill="transparent" 
+                                        r="80" 
+                                        cx="100" 
+                                        cy="100" />
+                                <!-- Foreground Circle (Animated via stroke-dashoffset) -->
+                                <circle class="progress-ring__circle" 
+                                        stroke-width="12" 
+                                        stroke-linecap="round" 
+                                        fill="transparent" 
+                                        r="80" 
+                                        cx="100" 
+                                        cy="100" />
+                            </svg>
+                            <div class="risk-score-display">
+                                <h1 class="display-3 fw-extrabold mb-0" id="risk-score-value" th:text="${result.riskScore}">50</h1>
+                                <p class="small text-secondary text-uppercase tracking-wide mb-0">Risk Score</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confidence Rating -->
+                    <div class="mt-4 px-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold text-secondary">Analysis Confidence:</span>
+                            <span class="fw-bold text-primary" th:text="${result.confidence} + '%'">80%</span>
+                        </div>
+                        <div class="progress" style="height: 10px; background: rgba(255,255,255,0.05); border-radius: 5px;">
+                            <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" 
+                                 th:style="'width: ' + ${result.confidence} + '%'"></div>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">
+                            Confidence represents the degree of score deviation from neutrality (50).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Heuristic Rule Breakdown & Submissions -->
+            <div class="col-lg-7 mb-4">
+                <div class="glass-panel p-5 h-100 d-flex flex-column">
+                    <h4 class="fw-bold mb-4 text-gradient-primary">
+                        <i class="fa-solid fa-list-check me-2"></i>Analysis Explanations
+                    </h4>
+                    
+                    <!-- Reasons List -->
+                    <div class="flex-grow-1">
+                        <div th:each="reason : ${result.reasons}" class="d-flex align-items-start mb-3 p-3 glass-panel" style="background: rgba(255, 255, 255, 0.02)">
+                            <div class="me-3">
+                                <!-- Check if reason reduces score (contains '-') or increases score (contains '+') -->
+                                <i th:if="${#strings.contains(reason, '-')}" class="fa-solid fa-circle-minus text-success fs-4"></i>
+                                <i th:if="${#strings.contains(reason, '+')}" class="fa-solid fa-circle-exclamation text-danger fs-4"></i>
+                                <i th:if="${!#strings.contains(reason, '-') && !#strings.contains(reason, '+')}" class="fa-solid fa-circle-info text-secondary fs-4"></i>
+                            </div>
+                            <div>
+                                <p class="mb-0 text-light" th:text="${reason}"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-secondary border-opacity-10 my-4">
+
+                    <!-- Actions -->
+                    <div class="d-flex gap-3">
+                        <a href="/analyze" class="btn btn-primary-glass flex-grow-1 py-3">
+                            <i class="fa-solid fa-rotate-left me-2"></i>Analyze Another News
+                        </a>
+                        <a href="/history" class="btn btn-secondary-glass flex-grow-1 py-3">
+                            <i class="fa-solid fa-clock-rotate-left me-2"></i>View History
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- News Details Card -->
+        <div class="row">
+            <div class="col-12">
+                <div class="glass-panel p-5 mt-4">
+                    <h4 class="fw-bold mb-4 text-gradient-primary">
+                        <i class="fa-solid fa-align-left me-2"></i>Submitted Article Details
+                    </h4>
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-3">
+                            <span class="text-secondary small d-block">Headline</span>
+                            <strong class="text-light" th:text="${result.news.title}">Headline</strong>
+                        </div>
+                        <div class="col-md-3" th:if="${result.news.trustedSource != null && !result.news.trustedSource.empty}">
+                            <span class="text-secondary small d-block">Source / Publisher</span>
+                            <strong class="text-light" th:text="${result.news.trustedSource}">Source</strong>
+                        </div>
+                        <div class="col-md-3" th:if="${result.news.journalistName != null && !result.news.journalistName.empty}">
+                            <span class="text-secondary small d-block">Journalist</span>
+                            <strong class="text-light" th:text="${result.news.journalistName}">Author</strong>
+                        </div>
+                        <div class="col-md-3" th:if="${result.news.publicationDate != null && !result.news.publicationDate.empty}">
+                            <span class="text-secondary small d-block">Publication Date</span>
+                            <strong class="text-light" th:text="${result.news.publicationDate}">Date</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-4" th:if="${result.news.url != null && !result.news.url.empty}">
+                        <span class="text-secondary small d-block">Source URL</span>
+                        <a th:href="${result.news.url}" target="_blank" class="text-info text-break" th:text="${result.news.url}">URL</a>
+                    </div>
+
+                    <div>
+                        <span class="text-secondary small d-block mb-2">Content Body</span>
+                        <div class="p-3 rounded glass-panel" style="background: rgba(255,255,255,0.02)">
+                            <p class="mb-0 text-secondary text-justify" style="white-space: pre-wrap; line-height: 1.6;" th:text="${result.news.content}">Content</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-4 border-top border-secondary border-opacity-10 text-center text-secondary">
+        <div class="container">
+            <p class="mb-0 small">© 2026 VeriScan - Software Design & UML Lab. Built with Spring Boot & Bootstrap 5.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyze News | VeriScan</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-navbar py-3 sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <i class="fa-solid fa-shield-halved text-gradient-primary me-2 fs-3"></i>
+                <span class="fw-bold tracking-wider">VERISCAN</span>
+            </a>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/analyze">Analyze</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/history">History</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/admin">Admin Panel</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5 animate-fade-in">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                
+                <!-- Quick Demo Load Alerts -->
+                <div class="glass-panel p-4 mb-4 text-center">
+                    <h5 class="fw-bold mb-3"><i class="fa-solid fa-bolt text-warning me-2"></i>Quick Demo Scenarios</h5>
+                    <p class="text-secondary small">Click one of the buttons below to instantly populate the form with a template. Ideal for testing and examinations.</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <button type="button" class="btn btn-sm btn-success px-3" onclick="loadDemo('real')">
+                            <i class="fa-solid fa-circle-check me-1"></i> Real News Example
+                        </button>
+                        <button type="button" class="btn btn-sm btn-warning px-3 text-dark" onclick="loadDemo('suspicious')">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i> Suspicious Example
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger px-3" onclick="loadDemo('fake')">
+                            <i class="fa-solid fa-skull me-1"></i> Clickbait/Fake Example
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analysis Form -->
+                <div class="glass-panel p-5">
+                    <h2 class="fw-extrabold mb-4 text-gradient-primary text-center">
+                        <i class="fa-solid fa-file-invoice me-2"></i>Analyze Article
+                    </h2>
+                    
+                    <form th:action="@{/analyze}" th:object="${news}" method="post">
+                        <!-- Headline -->
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-bold text-secondary">News Headline *</label>
+                            <input type="text" id="title" th:field="*{title}" class="form-control glass-input py-3" placeholder="Enter the news headline/title here" required>
+                        </div>
+                        
+                        <!-- Content -->
+                        <div class="mb-4">
+                            <label for="content" class="form-label fw-bold text-secondary">Article Body Content *</label>
+                            <textarea id="content" th:field="*{content}" rows="6" class="form-control glass-input py-2" placeholder="Paste the news content or article body here..." required></textarea>
+                        </div>
+
+                        <div class="row">
+                            <!-- Publisher / Source -->
+                            <div class="col-md-6 mb-4">
+                                <label for="trustedSource" class="form-label fw-bold text-secondary">Publication / Source Name</label>
+                                <input type="text" id="trustedSource" th:field="*{trustedSource}" class="form-control glass-input py-2" list="sourcesList" placeholder="e.g. The Hindu, NDTV">
+                                <datalist id="sourcesList">
+                                    <option th:each="src : ${indianSources}" th:value="${src}"></option>
+                                    <option th:each="src : ${intlSources}" th:value="${src}"></option>
+                                </datalist>
+                            </div>
+                            
+                            <!-- Journalist Name -->
+                            <div class="col-md-6 mb-4">
+                                <label for="journalistName" class="form-label fw-bold text-secondary">Journalist / Author Name</label>
+                                <input type="text" id="journalistName" th:field="*{journalistName}" class="form-control glass-input py-2" placeholder="e.g. Amit Sharma">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Publication Date -->
+                            <div class="col-md-6 mb-4">
+                                <label for="publicationDate" class="form-label fw-bold text-secondary">Publication Date</label>
+                                <input type="text" id="publicationDate" th:field="*{publicationDate}" class="form-control glass-input py-2" placeholder="e.g. 2026-06-28 or Monday">
+                            </div>
+                            
+                            <!-- News URL -->
+                            <div class="col-md-6 mb-4">
+                                <label for="url" class="form-label fw-bold text-secondary">News Source URL</label>
+                                <input type="url" id="url" th:field="*{url}" class="form-control glass-input py-2" placeholder="https://example.com/article">
+                            </div>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid mt-3">
+                            <button type="submit" class="btn btn-primary-glass py-3 btn-lg">
+                                <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Run Rule Engine Analysis
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-4 border-top border-secondary border-opacity-10 text-center text-secondary">
+        <div class="container">
+            <p class="mb-0 small">© 2026 VeriScan - Software Design & UML Lab. Built with Spring Boot & Bootstrap 5.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>
